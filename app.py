@@ -8,8 +8,11 @@ app = FastAPI()
 # Initialize database
 init_db()
 
-# Include authentication routes
-app.include_router(auth_router)
+# Include authentication and other routes
+app.include_router(auth_router, prefix="/auth")
+# app.include_router(folder_router)
+# app.include_router(item_router)
+# app.include_router(trash_router)
 
-# if __name__ == "__main__":
-#     uvicorn.run(app, host="0.0.0.0", port=8000)
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=5000)

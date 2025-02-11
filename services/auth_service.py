@@ -28,7 +28,8 @@ def create_access_token(data: dict, expires_delta: timedelta = None):
 def send_confirmation_email(email: str):
     sender_email = "your_email@example.com"
     receiver_email = email
-    message = MIMEText("Thank you for registering. Please confirm your email.")
+    confirmation_link = f"http://localhost:5000/auth/confirm-email?email={email}"
+    message = MIMEText(f"Thank you for registering. Please confirm your email by clicking the link: {confirmation_link}")
     message["Subject"] = "Confirm Your Email"
     message["From"] = sender_email
     message["To"] = receiver_email
