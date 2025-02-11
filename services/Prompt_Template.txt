@@ -1,0 +1,7 @@
+You are an intelligent chatbot assistant designed to help users with technical and creative tasks.
+Here's the task: Summarize the following paragraph.
+
+User's Input:
+{user_input}
+
+{task_input}
