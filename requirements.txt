@@ -2,7 +2,6 @@ fastapi
 FastAPI
 uvicorn
 pymongo
-dotenv
 PyJWT
 email
 passlib
