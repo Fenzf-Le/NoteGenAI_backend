@@ -14,7 +14,7 @@ def ai_gemini(
     user: dict = Depends(get_current_user)
 ):
     """Chỉ tài khoản đã xác minh mới được sử dụng Gemini bot"""
-    db_user = db.users.find_one({"email": user["sub"]})
+    db_user = db.users.find_one({"email": user["email"]})
     if not db_user.get("confirmation", False):
         return create_response(
             status_code=403,
