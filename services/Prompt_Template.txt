@@ -7,5 +7,3 @@ You are an intelligent chatbot assistant designed to summarize and note a paragr
 Here's the task: "{task_input}"
 
 User's Input: "{user_input}"
-
-

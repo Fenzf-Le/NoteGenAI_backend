@@ -3,6 +3,7 @@ from fastapi.security import OAuth2PasswordBearer
 from routes.auth_routes import router as auth_router
 from database.database import init_db
 import uvicorn
+from routes.ai_routes import router as ai_router
 
 app = FastAPI()
 
@@ -22,10 +23,7 @@ def get_current_user(token: str = Depends(oauth2_scheme)):
 
 # Include authentication and other routes
 app.include_router(auth_router, prefix="/auth")
-<<<<<<< Updated upstream
-=======
 app.include_router(ai_router, prefix="/ai", dependencies=[Depends(get_current_user)])
->>>>>>> Stashed changes
 # app.include_router(folder_router)
 # app.include_router(item_router)
 # app.include_router(trash_router)
