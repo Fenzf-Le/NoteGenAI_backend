@@ -30,8 +30,8 @@ def ai_gemini(
         )
 
     task_prompt = (
-        "Provide a concise summary of the paragraph." if task == "summarize"
-        else "List important topics and key sentences."
+        "Provide a summary of the paragraph that can give me an overrall for the topics, what the paragraph says, not too short and contain every important things and ideas." if task == "summarize"
+        else "Listing every importance topics and ideas in paragraph following by the template: \n - Topic 1:\n - Idea 1: (Keyword: ..., summary sentences: ...)\n - Idea 2: (Keyword: ..., summary sentences: ...)\n - Topic 2:\n - ..."
     )
     result = generate_response(task_prompt, text)
 
@@ -39,5 +39,5 @@ def ai_gemini(
         status_code=200,
         status_text="success",
         message="Yêu cầu AI xử lý thành công",
-        data={"task": task, "result": result}
+        data={"task": task_prompt, "result": result}
     )
