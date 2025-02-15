@@ -1,35 +1,95 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, status
 from models.user_model import User, LoginRequest
-from services.auth_service import get_hashed_password, create_access_token, verify_password, send_confirmation_email
+from services.auth_service import (
+    get_hashed_password,
+    create_access_token,
+    verify_password,
+    send_confirmation_email
+)
 from database.database import db
+from utils.response import create_response
 
 router = APIRouter()
 
-@router.post("/register")
+@router.post("/register", status_code=status.HTTP_201_CREATED)
 def register(user: User):
+    """Đăng ký tài khoản mới và gửi email xác nhận"""
     if user.password != user.confirm_password:
-        raise HTTPException(status_code=400, detail="Passwords do not match")
+        return create_response(
+            status_code=400,
+            status_text="error",
+            message="Mật khẩu không khớp"
+        )
+
     if db.users.find_one({"email": user.email}) or db.users.find_one({"username": user.username}):
-        raise HTTPException(status_code=400, detail="Email or username already registered")
+        return create_response(
+            status_code=400,
+            status_text="error",
+            message="Email hoặc username đã tồn tại"
+        )
+
     user.password = get_hashed_password(user.password)
-    user.confirmation = False  # Set confirmation to false initially
-    db.users.insert_one(user.dict())
-    send_confirmation_email(user.email)
-    return {"message": "User registered successfully. Please check your email for confirmation."}
+    user.confirm_password = get_hashed_password(user.confirm_password)
+    user.confirmation = False  # Chưa xác nhận email
 
-@router.post("/login")
-def login(request: LoginRequest):
-    db_user = db.users.find_one({"$or": [{"email": request.identifier}, {"username": request.identifier}]})
-    if not db_user or not verify_password(request.password, db_user["password"]):
-        raise HTTPException(status_code=400, detail="Invalid credentials")
-    if not db_user.get("confirmation", False):
-        raise HTTPException(status_code=403, detail="Please confirm your email before logging in")
-    return {"access_token": create_access_token({"sub": db_user["email"]}), "token_type": "bearer"}
+    new_user = db.users.insert_one(user.dict())
+    send_confirmation_email(user.email)  # Gửi email xác nhận
 
-@router.get("/confirm-email")
+    return create_response(
+        status_code=201,
+        status_text="success",
+        message="Tạo tài khoản thành công. Vui lòng kiểm tra email để xác nhận.",
+        data={"user_id": str(new_user.inserted_id)}
+    )
+
+@router.get("/confirm-email", status_code=status.HTTP_200_OK)
 def confirm_email(email: str = Query(...)):
+    """Xác nhận email khi người dùng bấm vào link"""
     db_user = db.users.find_one({"email": email})
     if not db_user:
-        raise HTTPException(status_code=404, detail="User not found")
+        return create_response(
+            status_code=404,
+            status_text="error",
+            message="Không tìm thấy tài khoản"
+        )
+
+    if db_user["confirmation"]:
+        return create_response(
+            status_code=200,
+            status_text="info",
+            message="Email đã được xác nhận trước đó"
+        )
+
     db.users.update_one({"email": email}, {"$set": {"confirmation": True}})
-    return {"message": "Email confirmed successfully. You can now log in."}
+    return create_response(
+        status_code=200,
+        status_text="success",
+        message="Xác nhận email thành công. Bạn có thể đăng nhập ngay bây giờ"
+    )
+
+@router.post("/login", status_code=status.HTTP_200_OK)
+def login(request: LoginRequest):
+    """Đăng nhập tài khoản đã xác nhận email"""
+    db_user = db.users.find_one({"$or": [{"email": request.identifier}, {"username": request.identifier}]})
+
+    if not db_user or not verify_password(request.password, db_user["password"]):
+        return create_response(
+            status_code=400,
+            status_text="error",
+            message="Sai tài khoản hoặc mật khẩu"
+        )
+
+    if not db_user.get("confirmation", False):
+        return create_response(
+            status_code=403,
+            status_text="error",
+            message="Vui lòng xác nhận email trước khi đăng nhập"
+        )
+
+    access_token = create_access_token({"sub": db_user["email"]})
+    return create_response(
+        status_code=200,
+        status_text="success",
+        message="Đăng nhập thành công",
+        data={"access_token": access_token, "token_type": "bearer"}
+    )

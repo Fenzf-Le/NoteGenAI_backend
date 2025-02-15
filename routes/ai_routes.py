@@ -1,0 +1,43 @@
+from fastapi import APIRouter, HTTPException, Depends
+from typing import Literal
+from services.ai_service import generate_response
+from database.database import db
+from utils.security import get_current_user
+from utils.response import create_response
+
+router = APIRouter()
+
+@router.post("/gemini")
+def ai_gemini(
+    task: Literal["summarize", "note"], 
+    text: str, 
+    user: dict = Depends(get_current_user)
+):
+    """Chỉ tài khoản đã xác minh mới được sử dụng Gemini bot"""
+    db_user = db.users.find_one({"email": user["sub"]})
+    if not db_user.get("confirmation", False):
+        return create_response(
+            status_code=403,
+            status_text="error",
+            message="Bạn cần xác nhận email để sử dụng AI"
+        )
+
+    if task not in ["summarize", "note"]:
+        return create_response(
+            status_code=400,
+            status_text="error",
+            message="Nhiệm vụ không hợp lệ"
+        )
+
+    task_prompt = (
+        "Provide a concise summary of the paragraph." if task == "summarize"
+        else "List important topics and key sentences."
+    )
+    result = generate_response(task_prompt, text)
+
+    return create_response(
+        status_code=200,
+        status_text="success",
+        message="Yêu cầu AI xử lý thành công",
+        data={"task": task, "result": result}
+    )
