@@ -1,6 +1,7 @@
 from fastapi import HTTPException, Security
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from database.database import db
+from utils.response import create_response
 import jwt
 import os
 from dotenv import load_dotenv
@@ -21,13 +22,29 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Security(http_b
 
         user_data = db.users.find_one({"email": email})
         if not user_data:
-            raise HTTPException(status_code=401, detail="Token không hợp lệ hoặc đã hết hạn")
+            return create_response(
+                status_code=401,
+                status_text="error",
+                message="Token không hợp lệ hoặc đã hết hạn"
+            )
 
         if not user_data.get("confirmation", False):
-            raise HTTPException(status_code=403, detail="Email chưa được xác minh. Hãy xác minh email trước khi tiếp tục")
+            return create_response(
+                status_code=403,
+                status_text="error",
+                message="Email chưa được xác minh. Hãy xác minh email trước khi tiếp tục"
+            )
 
         return user_data
     except jwt.ExpiredSignatureError:
-        raise HTTPException(status_code=401, detail="Token đã hết hạn. Vui lòng đăng nhập lại")
+        return create_response(
+                status_code=401,
+                status_text="error",
+                message="Token đã hết hạn. Vui lòng đăng nhập lại"
+            )
     except jwt.InvalidTokenError:
-        raise HTTPException(status_code=401, detail="Token không hợp lệ")
+        return create_response(
+                status_code=401,
+                status_text="error",
+                message="Token không hợp lệ"
+            )
