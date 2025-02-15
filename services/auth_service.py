@@ -57,7 +57,8 @@ def send_confirmation_email(email: str):
         )
 
     receiver_email = email
-    confirmation_link = f"http://localhost:5000/auth/confirm-email?email={email}"
+    # confirmation_link = f"http://localhost:5000/auth/confirm-email?email={email}"
+    confirmation_link = f"https://notegenai-backend.onrender.com/auth/confirm-email?email={email}"
 
     message = MIMEText(f"Xác nhận email của bạn bằng cách nhấn vào link sau: {confirmation_link}")
     message["Subject"] = "Xác nhận đăng ký tài khoản"
