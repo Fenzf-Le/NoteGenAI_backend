@@ -68,6 +68,10 @@ def create_folder(user_id: str, name: str, parent_id: str = None):
         "created_at": datetime.utcnow().isoformat()
     }
     db.folders.insert_one(folder_data)
+    for folder in folder_data:
+        folder_data["_id"] = str(folder_data["_id"])
+        folder_data["user_id"] = str(folder_data["user_id"])
+        folder_data["parent_id"] = str(folder_data["parent_id"]) if folder_data.get("parent_id") else None
     return folder_data
 
 def rename_folder(user_id: str, folder_id: str, new_name: str):

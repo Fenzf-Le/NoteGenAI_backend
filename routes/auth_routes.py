@@ -85,11 +85,17 @@ def login(request: LoginRequest):
             status_text="error",
             message="Vui lòng xác nhận email trước khi đăng nhập"
         )
-
-    access_token = create_access_token({"sub": db_user["email"]})
-    return create_response(
-        status_code=200,
-        status_text="success",
-        message="Đăng nhập thành công",
-        data={"access_token": access_token, "token_type": "bearer"}
-    )
+    try:
+        access_token = create_access_token({"sub": db_user["email"]})
+        return create_response(
+            status_code=200,
+            status_text="success",
+            message="Đăng nhập thành công",
+            data={"access_token": access_token, "token_type": "bearer"}
+        )
+    except HTTPException as e:
+        return create_response(
+            status_code=e.status_code,
+            status_text="error",
+            message=e.detail
+        )

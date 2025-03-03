@@ -29,18 +29,9 @@ def create_access_token(data: dict, expires_delta: timedelta = None):
         expire = datetime.utcnow() + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
         to_encode.update({"exp": expire})
         token = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-        return create_response(
-            status_code=200,
-            status_text="success",
-            message="Tạo access token thành công",
-            data={"access_token": token, "token_type": "bearer"}
-        )
+        return token
     except Exception as e:
-        return create_response(
-            status_code=500,
-            status_text="error",
-            message=f"Lỗi khi tạo token: {str(e)}"
-        )
+        return HTTPException(status_code=500, detail=f"Lỗi khi tạo token: {str(e)}")
 
 def send_confirmation_email(email: str):
     """Gửi email xác nhận, đảm bảo response chuẩn nếu lỗi xảy ra"""
