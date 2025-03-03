@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from services.storage_service import (
     save_file, get_files_by_user, move_file_to_trash, delete_file_permanently, 
     create_folder, rename_folder, rename_file, move_folder_to_trash, delete_folder_permanently,
@@ -20,10 +20,7 @@ def save_text_file(user=Depends(get_current_user), folder_id: str = None, name: 
 @router.get("/get-files")
 def get_files(user=Depends(get_current_user)):
     files = get_files_by_user(user["_id"])
-    if not files:
-        return create_response(404, "error", "Không có file nào")
-    else:
-        return create_response(200, "success", "Lấy danh sách file thành công", files)
+    return create_response(200, "success", "Lấy danh sách file thành công", files)
 
 
 @router.delete("/delete-file")
@@ -31,6 +28,8 @@ def delete_file(user=Depends(get_current_user), item_id: str = ""):
     try:
         move_file_to_trash(user["_id"], item_id)
         return create_response(200, "success", "File đã được chuyển vào thùng rác")
+    except HTTPException as e:
+        return create_response(e.status_code, "error", e.detail)
     except Exception as e:
         return create_response(500, "error", str(e))
 
@@ -71,6 +70,8 @@ def delete_folder(user=Depends(get_current_user), folder_id: str = ""):
     try:
         move_folder_to_trash(user["_id"], folder_id)
         return create_response(200, "success", "Folder đã được chuyển vào thùng rác")
+    except HTTPException as e:
+        return create_response(e.status_code, "error", e.detail)
     except Exception as e:
         return create_response(500, "error", str(e))
     

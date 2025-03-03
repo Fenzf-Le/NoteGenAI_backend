@@ -34,17 +34,24 @@ def get_file_by_id(user_id: str, item_id: str):
 
 
 def move_file_to_trash(user_id: str, item_id: str):
-    """Chuyển file vào thùng rác"""
+    """Chuyển file vào thùng rác (nếu chưa có)"""
     file = db.items.find_one({"_id": ObjectId(item_id), "user_id": user_id})
     if not file:
         raise HTTPException(status_code=404, detail="File không tồn tại")
-    
+
+    # Kiểm tra xem file đã có trong trash_bin chưa
+    existing = db.trash_bin.find_one({"user_id": user_id, "item_id": item_id})
+    if existing:
+        raise HTTPException(status_code=400, detail="File đã có sẵn trong thùng rác")
+
+    # Chuyển file vào trash_bin
     db.trash_bin.insert_one({
         "user_id": user_id,
-        "item_id": str(item_id),  # Chuyển ObjectId thành string
+        "item_id": item_id,
         "deleted_at": datetime.utcnow()
     })
     db.items.update_one({"_id": ObjectId(item_id)}, {"$set": {"is_deleted": True}})
+
 
 
 def delete_file_permanently(user_id: str, item_id: str):
@@ -80,11 +87,17 @@ def rename_file(user_id: str, item_id: str, new_name: str):
     db.items.update_one({"_id": item_id}, {"$set": {"name": new_name}})
 
 def move_folder_to_trash(user_id: str, folder_id: str):
-    """Chuyển folder vào thùng rác cùng với các file bên trong"""
-    folder = db.folders.find_one({"_id": folder_id, "user_id": user_id})
+    """Chuyển folder vào thùng rác cùng với các file bên trong (nếu chưa có)"""
+    folder = db.folders.find_one({"_id": ObjectId(folder_id), "user_id": user_id})
     if not folder:
         raise HTTPException(status_code=404, detail="Folder không tồn tại")
-    
+
+    # Kiểm tra nếu folder đã có trong trash_bin
+    existing = db.trash_bin.find_one({"user_id": user_id, "folder_id": folder_id})
+    if existing:
+        raise HTTPException(status_code=400, detail="Folder đã có sẵn trong thùng rác")
+
+    # Chuyển folder và các file trong folder vào trash_bin
     files = list(db.items.find({"folder_id": folder_id}))
     for file in files:
         move_file_to_trash(user_id, str(file["_id"]))
@@ -94,7 +107,8 @@ def move_folder_to_trash(user_id: str, folder_id: str):
         "folder_id": folder_id,
         "deleted_at": datetime.utcnow()
     })
-    db.folders.update_one({"_id": folder_id}, {"$set": {"is_deleted": True}})
+    db.folders.update_one({"_id": ObjectId(folder_id)}, {"$set": {"is_deleted": True}})
+
 
 def delete_folder_permanently(user_id: str, folder_id: str):
     """Xóa vĩnh viễn folder"""
