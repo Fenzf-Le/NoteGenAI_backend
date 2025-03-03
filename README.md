@@ -15,13 +15,14 @@ input
 }
 ---------------------------------------
 output
-{
-  "message": "string"
-}
-hoặc
-{
-  "detail": "string"
-}
+"header": {
+            "status_code": status_code,
+            "status": status_text,
+            "message": message
+        },
+        "body": {
+            "data": data if data is not None else None
+        }
 ```
 https://notegenai-backend.onrender.com/auth/login
 ```
@@ -32,14 +33,14 @@ input
 }
 
 -------------------------------------
-output
-{
-  "message": "string"
-}
-hoặc
-{
-  "detail": "string"
-}
+"header": {
+            "status_code": status_code,
+            "status": status_text,
+            "message": message
+        },
+        "body": {
+            "data": data if data is not None else None
+        }
 ```
 https://notegenai-backend.onrender.com/auth/confirm-email
 ```
@@ -56,8 +57,12 @@ input
 
 ----------------------------------------
 output
-{
-  "task": "string",
-  "result": "string"
-}
+"header": {
+            "status_code": status_code,
+            "status": status_text,
+            "message": message
+        },
+        "body": {
+            "data": data if data is not None else None
+        }
 ```

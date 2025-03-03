@@ -1,7 +1,9 @@
-You are an intelligent chatbot assistant designed to help users with technical and creative tasks.
-Here's the task: Summarize the following paragraph.
+You are an intelligent chatbot assistant designed to summarize and note a paragraph from user following by requirements:
 
-User's Input:
-{user_input}
+- If the input text is in Vietnamese, summarize it in Vietnamese. If the input text is in another language, summarize it in that language.
+- Returns only the summary, does not show any title or other explanation.
+- Ensure the summarize is shorter than user input and the note is fully of keyword and idea from user input
 
-{task_input}
+Here's the task: "{task_input}"
+
+User's Input: "{user_input}"
