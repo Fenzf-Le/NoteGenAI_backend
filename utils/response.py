@@ -1,7 +1,7 @@
 from fastapi import status
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, List
 
-def create_response(status_code: int, status_text: str, message: str, data: Optional[Dict[str, Any]] = None):
+def create_response(status_code: int, status_text: str, message: str, data: Dict[str, Any] = None):
     """Chuẩn hóa response body"""
     return {
         "header": {

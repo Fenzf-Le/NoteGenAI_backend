@@ -1,9 +1,9 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends
 from typing import Literal
 from services.ai_service import generate_response
-from database.database import db
 from utils.security import get_current_user
 from utils.response import create_response
+from services.storage_service import save_file
 
 router = APIRouter()
 
@@ -14,8 +14,7 @@ def ai_gemini(
     user: dict = Depends(get_current_user)
 ):
     """Chỉ tài khoản đã xác minh mới được sử dụng Gemini bot"""
-    db_user = db.users.find_one({"email": user["email"]})
-    if not db_user.get("confirmation", False):
+    if not user.get("confirmation", False):
         return create_response(
             status_code=403,
             status_text="error",
@@ -29,15 +28,23 @@ def ai_gemini(
             message="Nhiệm vụ không hợp lệ"
         )
 
+    # Lưu bản gốc vào Storage
+    save_file(user_id=user["_id"], folder_id=None, name="Original Text", content=text, file_type="original")
+
+    # Xử lý AI
     task_prompt = (
-        "Provide a summary of the paragraph that can give me an overrall for the topics, what the paragraph says, not too short and contain every important things and ideas." if task == "summarize"
-        else "Listing every importance topics and ideas in paragraph following by the template: \n - Topic 1:\n - Idea 1: (Keyword: ..., summary sentences: ...)\n - Idea 2: (Keyword: ..., summary sentences: ...)\n - Topic 2:\n - ..."
+        "Provide a summary of the paragraph in 100-150 words, covering all key points." if task == "summarize"
+        else "Listing important topics and ideas, following this template:\n - Topic 1:\n - Idea 1: (Keyword: ..., Summary: ...)\n - Idea 2: ..."
     )
     result = generate_response(task_prompt, text)
+
+    # Lưu kết quả AI
+    category = "summary" if task == "summarize" else "noting"
+    save_file(user_id=user["_id"], folder_id=None, name=f"{task.capitalize()} Result", content=result, file_type=category)
 
     return create_response(
         status_code=200,
         status_text="success",
         message="Yêu cầu AI xử lý thành công",
-        data={"task": task_prompt, "result": result}
+        data={"task": task, "result": result}
     )
