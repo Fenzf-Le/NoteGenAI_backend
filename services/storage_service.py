@@ -74,13 +74,25 @@ def create_folder(user_id: str, name: str, parent_id: str = None):
         folder_data["parent_id"] = str(folder_data["parent_id"]) if folder_data.get("parent_id") else None
     return folder_data
 
+# def rename_folder(user_id: str, folder_id: str, new_name: str):
+#     """Đổi tên folder"""
+#     folder = db.folders.find_one({"_id": folder_id, "user_id": user_id})
+#     if not folder:
+#         raise HTTPException(status_code=404, detail="Folder không tồn tại")
+    
+#     db.folders.update_one({"_id": folder_id}, {"$set": {"name": new_name}})
+
 def rename_folder(user_id: str, folder_id: str, new_name: str):
     """Đổi tên folder"""
-    folder = db.folders.find_one({"_id": folder_id, "user_id": user_id})
-    if not folder:
-        raise HTTPException(status_code=404, detail="Folder không tồn tại")
-    
-    db.folders.update_one({"_id": folder_id}, {"$set": {"name": new_name}})
+    try:
+        folder = db.folders.find_one({"_id": ObjectId(folder_id), "user_id": user_id})
+        if not folder:
+            raise HTTPException(status_code=404, detail="Folder không tồn tại")
+
+        db.folders.update_one({"_id": ObjectId(folder_id)}, {"$set": {"name": new_name}})
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e)) 
+
 
 def rename_file(user_id: str, item_id: str, new_name: str):
     """Đổi tên file"""
