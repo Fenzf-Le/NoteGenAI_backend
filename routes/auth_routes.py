@@ -117,7 +117,7 @@ def get_all_users(user=Depends(get_current_user)):
         for key in user:
             if isinstance(user[key], ObjectId):
                 user[key] = str(user[key])
-                
+
     return create_response(
         status_code=200,
         status_text="success",
@@ -125,15 +125,9 @@ def get_all_users(user=Depends(get_current_user)):
         data=users
     )
 
-@router.get("/users/{user_id}", status_code=status.HTTP_200_OK)
+@router.get("/users-by-id/{user_id}", status_code=status.HTTP_200_OK)
 def get_user_by_id(user_id: str, user=Depends(get_current_user)):
     """Lấy thông tin 1 user theo ID (chỉ admin mới được xem)"""
-    if not user.get("isAdmin", False):
-        return create_response(
-            status_code=403,
-            status_text="error",
-            message="Bạn không có quyền truy cập"
-        )
 
     db_user = db.users.find_one({"_id": ObjectId(user_id)}, {"password": 0})
     if not db_user:

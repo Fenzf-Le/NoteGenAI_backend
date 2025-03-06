@@ -57,6 +57,29 @@ input
 output
 "data" = null
 ```
+https://notegenai-backend.onrender.com/auth/users
+```
+output
+"data" = {
+
+}
+```
+https://notegenai-backend.onrender.com/auth/users-by-id/{user_id}
+```
+output
+"data" = [
+  {
+    "_id": "string",
+    "username": "string",
+    "email": "string",
+    "isAdmin": "boolean",
+    "role": "string",
+    "profile_picture": "string"
+    "created_at": "string",
+    "confirmation": "boolean"
+  }
+]
+```
 
 ## AI Gemini
 https://notegenai-backend.onrender.com/ai/gemini
