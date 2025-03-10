@@ -9,4 +9,4 @@ class Folder(BaseModel):
     parent_id: Optional[str] = None
     created_at: Optional[datetime] = datetime.utcnow()
     updated_at: Optional[datetime] = None
-    is_deleted: bool = False  # Đánh dấu folder có bị xóa không
+    is_deleted: bool = False

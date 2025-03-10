@@ -45,7 +45,9 @@ input
 output
 "data":{
   "access_token": "string",
-  "token_type": "bearer"
+  "token_type": "bearer",
+  "user_id": "string",
+  "is_admin": bool
 }
 ```
 https://notegenai-backend.onrender.com/auth/confirm-email
@@ -94,137 +96,208 @@ https://notegenai-backend.onrender.com/ai/gemini
 ```
 input
 {
-  "task": "string",
   "text": "string"
 }
 
 ----------------------------------------
 output
 "data": {
-  "task": "summarize" || "noting"
-  "result" : "string"
+      "_id": "string",
+      "user_id": "string",
+      "folder_id": "string",
+      "name": "string",
+      "content": {
+        "original": "string",
+        "summarize": "string",
+        "note": "string"
+      }
 }
 ```
 
 ## Storage
-https://notegenai-backend.onrender.com/storage/save-file
+https://notegenai-backend.onrender.com/storage/create-file
 ```
 input
 {
-  "folder_id": "string" || null
+  "folder_id": "string"
   "name": "string"
-  "content": "string"
-  "file_type": "string"= "original"
 }
----------------------------------------
+----------------------------------------
 output
 "data": null
-
-```
-https://notegenai-backend.onrender.com/storage/get-files
-```
-input
----------------------------------------
-output
-"data": {
-  "_id": "string",
-  "user_id": "string",
-  "folder_id": "string" || null,
-  "name": "string",
-  "content": "string",
-  "type": "original" || "summrize" || "noting",
-  "created_at": "dateTime"
-}
-
-```
-https://notegenai-backend.onrender.com/storage/delete-file
-```
-input
-{
-  "item_id" : "string"
-}
----------------------------------------
-output
-"data" = null
-```
-https://notegenai-backend.onrender.com/storage/delete-file-permanent
-```
-input
-{
-  "item_id" : "string"
-}
-
----------------------------------------
-output
-"data": null
-
-```
 https://notegenai-backend.onrender.com/storage/create-folder
 ```
 input
 {
-  name: "string"
-  parent_id: "string" || null
+  "name": "string"
+  "parent_id": "string"
 }
----------------------------------------
+----------------------------------------
+output
+"data": null
+https://notegenai-backend.onrender.com/storage/update-file-content
+```
+input
+{
+  "file_id": "string"
+  "content_type": "original" || "summarize" || "note"
+}
+----------------------------------------
+output
+"data": null
+https://notegenai-backend.onrender.com/storage/move-item
+```
+input
+{
+  "item_id": "string"
+  "folder_id": "string"
+  "new_parent_id"
+}
+----------------------------------------
+output
+"data": null
+https://notegenai-backend.onrender.com/storage/retrive
+```
+input
+{
+  "in_trash": bool
+}
+----------------------------------------
+output
+"data": [
+      {
+        "_id": "string",
+        "user_id": "string",
+        "folder_id": "string",
+        "name": "string",
+        "content": {
+          "original": "string",
+          "summarize": "string",
+          "note": "string"
+        },
+        "created_at": "datetime",
+        "updated_at": "datetime",
+        "is_deleted": boolean,
+        "type": "file"
+      },
+      {
+        "_id": "string",
+        "user_id": "string",
+        "name": "string",
+        "parent_id": null || "string",
+        "created_at": "datetime",
+        "updated_at": null || "datetime",
+        "is_deleted": boolean,
+        "type": "folder"
+      },
+]
+https://notegenai-backend.onrender.com/storage/retive-by-id
+```
+input
+{
+  "obj_id" : "string",
+  "is_file": boolean
+}
+----------------------------------------
 output
 "data": {
-  "user_id": "string",
-  "name": "string",
-  "parent_id": null,
-  "created_at": "dateTime",
-  "_id": "string"
+  {
+        "_id": "string",
+        "user_id": "string",
+        "folder_id": "string",
+        "name": "string",
+        "content": {
+          "original": "string",
+          "summarize": "string",
+          "note": "string"
+        },
+        "created_at": "datetime",
+        "updated_at": "datetime",
+        "is_deleted": boolean,
+        "type": "file"
+      } 
+      or
+      {
+        "_id": "string",
+        "user_id": "string",
+        "name": "string",
+        "parent_id": null || "string",
+        "created_at": "datetime",
+        "updated_at": null || "datetime",
+        "is_deleted": boolean,
+        "type": "folder"
+      },
 }
-```
-https://notegenai-backend.onrender.com/storage/rename-folder
+https://notegenai-backend.onrender.com/storage/move-to-trash
 ```
 input
 {
-  "item_id": "string"
-  "new_name": "string"
+  "item_id": "string",
+  "folder_id": "string",
 }
----------------------------------------
+----------------------------------------
 output
 "data": null
-```
-https://notegenai-backend.onrender.com/storage/rename-file
+https://notegenai-backend.onrender.com/storage/empty-trash
 ```
 input
 {
-  "item_id": "string"
-  "new_name": "string"
+  null
 }
----------------------------------------
+----------------------------------------
 output
 "data": null
-```
-https://notegenai-backend.onrender.com/storage/delete-folder
-```
-input
-{
-  "folder_id": "string"
-}
----------------------------------------
-output
-"data": null
-```
-https://notegenai-backend.onrender.com/storage/delete-folder-permanent
-```
-input
-{
-  "folder_id": "string"
-}
----------------------------------------
-output
-"data": null
-```
-https://notegenai-backend.onrender.com/storage/clean-trash
-```
-input
-null
----------------------------------------
-output
-"data": "null"
-```
 
-
+## VietQR Payments
+https://notegenai-backend.onrender.com/api/vietqr/generate
+```
+input
+{
+  "amount": int,
+  "note": "string",
+  "bank_account": "string",
+  "bank_id": "string"
+}
+----------------------------------------
+output
+"data": {
+  "qr_code": {
+    "qr_text": "string",
+    "qr_image": "base64 image"
+  }
+}
+https://notegenai-backend.onrender.com/api/vietqr/history
+```
+input
+{
+  null
+}
+----------------------------------------
+output
+"data": [
+      {
+        "user_id": "string",
+        "amount": int,
+        "note": "string",
+        "bank_account": "string",
+        "bank_id": "string",
+        "qr_code": {
+          "qr_text": "string",
+          "qr_image": "base64 image"
+        },
+        "status": "pending" || "completed",
+        "created_at": "datetime",
+        "completed_at": null || "datetime"
+      }
+    ]
+https://notegenai-backend.onrender.com/api/vietqr/confirm-payment
+```
+input
+{
+  "transaction_id": "string"
+}
+----------------------------------------
+output
+"data": {
+  null
+}

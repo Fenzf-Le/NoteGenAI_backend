@@ -1,97 +1,99 @@
+from database.database import db
+from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException
+from bson import ObjectId
+from typing import Optional
 from services.storage_service import (
-    save_file, get_files_by_user, move_file_to_trash, delete_file_permanently, 
-    create_folder, rename_folder, rename_file, move_folder_to_trash, delete_folder_permanently,
-    clean_old_trash
+    create_file, create_folder, update_file_content, move_item, 
+    retrieve_files_and_folders, retrieve_by_id, move_to_trash, empty_trash
 )
 from utils.security import get_current_user
 from utils.response import create_response
 
 router = APIRouter()
 
-@router.post("/save-file")
-def save_text_file(user=Depends(get_current_user), folder_id: str = None, name: str = "", content: str = "", file_type: str = "original"):
+# File & Folder Management
+@router.post("/create-file")
+def create_new_file(user=Depends(get_current_user), folder_id: Optional[str] = None, name: str = ""):
     try:
-        save_file(user["_id"], folder_id, name, content, file_type)
-        return create_response(200, "success", "File đã được lưu thành công")
-    except Exception as e:
-        return create_response(500, "error", str(e))
-
-@router.get("/get-files")
-def get_files(user=Depends(get_current_user)):
-    files = get_files_by_user(user["_id"])
-    return create_response(200, "success", "Lấy danh sách file thành công", files)
-
-
-@router.delete("/delete-file")
-def delete_file(user=Depends(get_current_user), item_id: str = ""):
-    try:
-        move_file_to_trash(user["_id"], item_id)
-        return create_response(200, "success", "File đã được chuyển vào thùng rác")
+        create_file(str(user["_id"]), folder_id, name)
+        return create_response(200, "success", "File đã được tạo thành công")
     except HTTPException as e:
         return create_response(e.status_code, "error", e.detail)
-    except Exception as e:
-        return create_response(500, "error", str(e))
-
-@router.delete("/delete-file-permanent")
-def delete_file_perm(user=Depends(get_current_user), item_id: str = ""):
-    try:
-        delete_file_permanently(user["_id"], item_id)
-        return create_response(200, "success", "File đã bị xóa vĩnh viễn")
     except Exception as e:
         return create_response(500, "error", str(e))
 
 @router.post("/create-folder")
-def create_new_folder(user=Depends(get_current_user), name: str = "", parent_id: str = None):
-    folder = create_folder(user["_id"], name, parent_id)
-    if not folder:
-        return create_response(500, "error", "Có lỗi xảy ra khi tạo folder")
-    else:
-        return create_response(200, "success", "Folder đã được tạo", folder)
-
-@router.put("/rename-folder")
-def rename_existing_folder(user=Depends(get_current_user), folder_id: str = "", new_name: str = ""):
+def create_new_folder(user=Depends(get_current_user), name: str = "", parent_id: Optional[str] = None):
     try:
-        rename_folder(user["_id"], folder_id, new_name)
-        return create_response(200, "success", "Folder đã được đổi tên")
+        create_folder(str(user["_id"]), name, parent_id)
+        return create_response(200, "success", "Folder đã được tạo thành công")
+    except HTTPException as e:
+        return create_response(e.status_code, "error", e.detail)
     except Exception as e:
         return create_response(500, "error", str(e))
 
-@router.put("/rename-file")
-def rename_existing_file(user=Depends(get_current_user), item_id: str = "", new_name: str = ""):
+@router.put("/update-file-content")
+def update_file(user=Depends(get_current_user), file_id: str = "", content_type: str = "", new_content: str = ""):
     try:
-        rename_file(user["_id"], item_id, new_name)
-        return create_response(200, "success", "File đã được đổi tên")
+        update_file_content(str(user["_id"]), file_id, content_type, new_content)
+        return create_response(200, "success", "Nội dung file đã được cập nhật")
+    except HTTPException as e:
+        return create_response(e.status_code, "error", e.detail)
     except Exception as e:
         return create_response(500, "error", str(e))
-    
-@router.delete("/delete-folder")
-def delete_folder(user=Depends(get_current_user), folder_id: str = ""):
+
+@router.put("/move-item")
+def move_file_or_folder(user=Depends(get_current_user), item_id: Optional[str] = None, folder_id: Optional[str] = None, new_parent_id: str = ""):
     try:
-        move_folder_to_trash(user["_id"], folder_id)
-        return create_response(200, "success", "Folder đã được chuyển vào thùng rác")
+        move_item(str(user["_id"]), item_id, folder_id, new_parent_id)
+        return create_response(200, "success", "Di chuyển thành công")
+    except HTTPException as e:
+        return create_response(e.status_code, "error", e.detail)
+    except Exception as e:
+        return create_response(500, "error", str(e))
+
+# Retrieval APIs
+@router.get("/retrieve")
+def get_all_items(user=Depends(get_current_user), in_trash: bool = False):
+    try:
+        items = retrieve_files_and_folders(str(user["_id"]), in_trash)
+        return create_response(200, "success", "Lấy danh sách thành công", items)
+    except HTTPException as e:
+        return create_response(e.status_code, "error", e.detail)
+    except Exception as e:
+        return create_response(500, "error", str(e))
+
+@router.get("/retrieve-by-id")
+def get_item_by_id(user=Depends(get_current_user), obj_id: str = "", is_file: bool = True):
+    try:
+        item = retrieve_by_id(str(user["_id"]), obj_id, is_file)
+        if not item:
+            raise HTTPException(status_code=404, detail="Không tìm thấy mục")
+        return create_response(200, "success", "Lấy dữ liệu thành công", item)
     except HTTPException as e:
         return create_response(e.status_code, "error", e.detail)
     except Exception as e:
         return create_response(500, "error", str(e))
     
-@router.delete("/delete-folder-permanent")
-def delete_folder_perm(user=Depends(get_current_user), folder_id: str = ""):
+@router.delete("/move-to-trash")
+def delete_item(user=Depends(get_current_user), item_id: Optional[str] = None, folder_id: Optional[str] = None):
+    """Di chuyển file hoặc folder vào thùng rác."""
     try:
-        delete_folder_permanently(user["_id"], folder_id)
-        return create_response(200, "success", "Folder đã bị xóa vĩnh viễn")
+        move_to_trash(str(user["_id"]), item_id, folder_id)
+        return create_response(200, "success", "Đã chuyển vào thùng rác")
+    except HTTPException as e:
+        return create_response(e.status_code, "error", e.detail)
     except Exception as e:
         return create_response(500, "error", str(e))
 
-@router.get("/get-trash")
-def get_trash(user=Depends(get_current_user)):
-    files = get_files_by_user(user["_id"], is_deleted=True)
-    return create_response(200, "success", "Lấy danh sách file trong thùng rác thành công", files)
-    
-@router.delete("/clean-trash")
-def clean_trash():
+@router.delete("/empty-trash")
+def clear_trash(user=Depends(get_current_user)):
+    """Xóa vĩnh viễn tất cả mục trong thùng rác."""
     try:
-        deleted_count = clean_old_trash()
-        return create_response(200, "success", f"Đã xóa {deleted_count} mục khỏi thùng rác sau 30 ngày")
+        empty_trash(str(user["_id"]))
+        return create_response(200, "success", "Thùng rác đã được dọn sạch")
+    except HTTPException as e:
+        return create_response(e.status_code, "error", e.detail)
     except Exception as e:
         return create_response(500, "error", str(e))
