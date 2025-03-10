@@ -3,6 +3,7 @@ from models.trash_bin_model import TrashBin
 from datetime import datetime, timedelta
 from fastapi import HTTPException
 from bson import ObjectId
+from models.item_model import Item
 
 def save_file(user_id: str, folder_id: str, name: str, content: str, file_type: str):
     """Lưu file vào storage"""
@@ -12,17 +13,22 @@ def save_file(user_id: str, folder_id: str, name: str, content: str, file_type: 
         "name": name,
         "content": content,
         "type": file_type,
-        "created_at": datetime.utcnow().isoformat()
+        "created_at": datetime.utcnow().isoformat(),
+        "updated_at": None,
+        "is_deleted": False
     }
     db.items.insert_one(file_data)
 
-def get_files_by_user(user_id: str):
-    """Lấy danh sách file của user"""
-    files = list(db.items.find({"user_id": user_id, "is_deleted": {"$ne": True}}))
+def get_files_by_user(user_id: str, is_deleted: bool = False):
+    """Lấy danh sách file của user, có thể lọc theo trạng thái bị xóa."""
+    query = {"user_id": user_id, "is_deleted": is_deleted}
+    files = list(db.items.find(query))
+    
     for file in files:
         file["_id"] = str(file["_id"])  # Chuyển ObjectId thành string trước khi trả về
         file["user_id"] = str(file["user_id"])
         file["folder_id"] = str(file["folder_id"]) if file.get("folder_id") else None
+    
     return files
 
 def get_file_by_id(user_id: str, item_id: str):
