@@ -17,7 +17,7 @@ except Exception as e:
 db = client["drive_system"]
 
 def init_db():
-    collections = ["users", "folders", "items", "storage", "trash_bin"]
+    collections = ["users", "folders", "items", "storage", "trash_bin", "momo_payment", "payments"]
     for collection in collections:
         if collection not in db.list_collection_names():
             db.create_collection(collection)
