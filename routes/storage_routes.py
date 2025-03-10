@@ -82,6 +82,11 @@ def delete_folder_perm(user=Depends(get_current_user), folder_id: str = ""):
         return create_response(200, "success", "Folder đã bị xóa vĩnh viễn")
     except Exception as e:
         return create_response(500, "error", str(e))
+
+@router.get("/get-trash")
+def get_trash(user=Depends(get_current_user)):
+    files = get_files_by_user(user["_id"], is_deleted=True)
+    return create_response(200, "success", "Lấy danh sách file trong thùng rác thành công", files)
     
 @router.delete("/clean-trash")
 def clean_trash():

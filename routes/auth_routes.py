@@ -93,7 +93,7 @@ def login(request: LoginRequest):
             status_code=200,
             status_text="success",
             message="Đăng nhập thành công",
-            data={"access_token": access_token, "token_type": "bearer", "is_admin": db_user.get("isAdmin", False)}
+            data={"access_token": access_token, "token_type": "bearer", "is_admin": db_user.get("isAdmin", False), "user_id": str(db_user["_id"])}
         )
     except HTTPException as e:
         return create_response(
