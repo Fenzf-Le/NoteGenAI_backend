@@ -10,6 +10,7 @@ from database.database import db
 from utils.response import create_response
 from utils.security import get_current_user
 from bson import ObjectId
+from datetime import datetime, timezone
 
 router = APIRouter()
 
@@ -33,7 +34,8 @@ def register(user: User):
     user.password = get_hashed_password(user.password)
     user.confirm_password = get_hashed_password(user.confirm_password)
     user.confirmation = False  # Chưa xác nhận email
-
+    user.created_at = datetime.now(timezone.utc).isoformat()
+    
     new_user = db.users.insert_one(user.dict())
     send_confirmation_email(user.email)  # Gửi email xác nhận
 

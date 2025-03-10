@@ -25,12 +25,36 @@ def get_files_by_user(user_id: str):
         file["folder_id"] = str(file["folder_id"]) if file.get("folder_id") else None
     return files
 
+def get_folders_by_user(user_id: str):
+    """Lấy danh sách folder của user và các file trong mỗi folder"""
+    folders = list(db.folders.find({"user_id": user_id, "is_deleted": {"$ne": True}}))
+    
+    for folder in folders:
+        folder["_id"] = str(folder["_id"])
+        folder["user_id"] = str(folder["user_id"])
+        folder["parent_id"] = str(folder["parent_id"]) if folder.get("parent_id") else None
+        
+        items = list(db.items.find({"folder_id": folder["_id"], "is_deleted": {"$ne": True}}))
+        for item in items:
+            item["_id"] = str(item["_id"])
+            item["user_id"] = str(item["user_id"])
+            item["folder_id"] = str(item["folder_id"]) if item.get("folder_id") else None
+        folder["items"] = items
+    return folders
+
 def get_file_by_id(user_id: str, item_id: str):
     """Lấy file theo id"""
     file = db.items.find_one({"_id": ObjectId(item_id), "user_id": user_id, "is_deleted": {"$ne": True}})
     if file:
         file["_id"] = str(file["_id"])
     return file
+
+def get_folder_by_id(user_id: str, folder_id: str):
+    """Lấy folder theo id"""
+    folder = db.folders.find_one({"_id": ObjectId(folder_id), "user_id": user_id, "is_deleted": {"$ne": True}})
+    if folder:
+        folder["_id"] = str(folder["_id"])
+    return folder
 
 
 def move_file_to_trash(user_id: str, item_id: str):
@@ -101,6 +125,17 @@ def rename_file(user_id: str, item_id: str, new_name: str):
         raise HTTPException(status_code=404, detail="File không tồn tại")
     
     db.items.update_one({"_id": item_id}, {"$set": {"name": new_name}})
+
+def update_file_content(user_id: str, item_id: str, new_content: str):
+    """Cập nhật nội dung file"""
+    file = db.items.find_one({"_id": ObjectId(item_id), "user_id": user_id, "is_deleted": {"$ne": True}})
+    if not file:
+        raise HTTPException(status_code=404, detail="File không tồn tại hoặc đã bị xóa")
+    
+    db.items.update_one(
+        {"_id": ObjectId(item_id)},
+        {"$set": {"content": new_content, "updated_at": datetime.utcnow()}}
+    )
 
 def move_folder_to_trash(user_id: str, folder_id: str):
     """Chuyển folder vào thùng rác cùng với các file bên trong (nếu chưa có)"""
