@@ -125,6 +125,7 @@ input
 ----------------------------------------
 output
 "data": null
+```
 https://notegenai-backend.onrender.com/storage/create-folder
 ```
 input
@@ -135,6 +136,7 @@ input
 ----------------------------------------
 output
 "data": null
+```
 https://notegenai-backend.onrender.com/storage/update-file-content
 ```
 input
@@ -145,6 +147,7 @@ input
 ----------------------------------------
 output
 "data": null
+```
 https://notegenai-backend.onrender.com/storage/move-item
 ```
 input
@@ -156,6 +159,7 @@ input
 ----------------------------------------
 output
 "data": null
+```
 https://notegenai-backend.onrender.com/storage/retrive
 ```
 input
@@ -191,6 +195,7 @@ output
         "type": "folder"
       },
 ]
+```
 https://notegenai-backend.onrender.com/storage/retive-by-id
 ```
 input
@@ -228,6 +233,7 @@ output
         "type": "folder"
       },
 }
+```
 https://notegenai-backend.onrender.com/storage/move-to-trash
 ```
 input
@@ -238,6 +244,7 @@ input
 ----------------------------------------
 output
 "data": null
+```
 https://notegenai-backend.onrender.com/storage/empty-trash
 ```
 input
@@ -247,7 +254,7 @@ input
 ----------------------------------------
 output
 "data": null
-
+```
 ## VietQR Payments
 https://notegenai-backend.onrender.com/api/vietqr/generate
 ```
@@ -266,6 +273,7 @@ output
     "qr_image": "base64 image"
   }
 }
+```
 https://notegenai-backend.onrender.com/api/vietqr/history
 ```
 input
@@ -290,6 +298,7 @@ output
         "completed_at": null || "datetime"
       }
     ]
+```
 https://notegenai-backend.onrender.com/api/vietqr/confirm-payment
 ```
 input
