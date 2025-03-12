@@ -5,7 +5,7 @@ from bson import ObjectId
 from typing import Optional
 from services.storage_service import (
     create_file, create_folder, update_file_content, move_item, 
-    retrieve_files_and_folders, retrieve_by_id, move_to_trash, empty_trash
+    retrieve_files_and_folders, retrieve_by_id, move_to_trash, empty_trash, rename_item
 )
 from utils.security import get_current_user
 from utils.response import create_response
@@ -48,6 +48,17 @@ def move_file_or_folder(user=Depends(get_current_user), item_id: Optional[str] =
     try:
         move_item(str(user["_id"]), item_id, folder_id, new_parent_id)
         return create_response(200, "success", "Di chuyển thành công")
+    except HTTPException as e:
+        return create_response(e.status_code, "error", e.detail)
+    except Exception as e:
+        return create_response(500, "error", str(e))
+    
+@router.put("/rename-item")
+def rename_file_or_folder(user=Depends(get_current_user), item_id: Optional[str] = None, folder_id: Optional[str] = None, new_name: str = ""):
+    """API đổi tên file hoặc folder."""
+    try:
+        rename_item(str(user["_id"]), item_id, folder_id, new_name)
+        return create_response(200, "success", "Đã đổi tên thành công")
     except HTTPException as e:
         return create_response(e.status_code, "error", e.detail)
     except Exception as e:

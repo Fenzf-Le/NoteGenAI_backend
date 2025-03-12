@@ -34,6 +34,35 @@ def update_file_content(user_id: str, file_id: str, content_type: str, new_conte
     result = db.items.update_one({"_id": ObjectId(file_id), "user_id": user_id}, {"$set": update_query})
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="File không tồn tại")
+    
+def rename_item(user_id: str, item_id: Optional[str] = None, folder_id: Optional[str] = None, new_name: str = ""):
+    """Đổi tên file hoặc folder."""
+    if not new_name:
+        raise HTTPException(status_code=400, detail="Tên mới không được để trống")
+
+    if item_id:
+        collection = db.items
+        query = {"_id": ObjectId(item_id), "user_id": user_id, "is_deleted": False}
+    elif folder_id:
+        collection = db.folders
+        query = {"_id": ObjectId(folder_id), "user_id": user_id, "is_deleted": False}
+    else:
+        raise HTTPException(status_code=400, detail="Phải cung cấp item_id hoặc folder_id")
+
+    existing_item = collection.find_one(query)
+    if not existing_item:
+        raise HTTPException(status_code=404, detail="Không tìm thấy mục cần đổi tên")
+
+    # Kiểm tra trùng tên
+    parent_field = "folder_id" if item_id else "parent_id"
+    duplicate_check = collection.find_one({"user_id": user_id, parent_field: existing_item[parent_field], "name": new_name, "is_deleted": False})
+    if duplicate_check:
+        raise HTTPException(status_code=400, detail="Tên mới đã tồn tại trong thư mục này")
+
+    result = collection.update_one(query, {"$set": {"name": new_name, "updated_at": datetime.utcnow()}})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=500, detail="Không thể đổi tên")
+
 
 def move_item(user_id: str, item_id: Optional[str] = None, folder_id: Optional[str] = None, new_parent_id: str = None):
     """Di chuyển file hoặc folder đến một thư mục khác."""
