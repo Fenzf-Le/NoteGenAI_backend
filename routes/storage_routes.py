@@ -16,8 +16,9 @@ router = APIRouter()
 @router.post("/create-file")
 def create_new_file(user=Depends(get_current_user), folder_id: Optional[str] = None, name: str = ""):
     try:
-        create_file(str(user["_id"]), folder_id, name)
-        return create_response(200, "success", "File đã được tạo thành công")
+        file_data = create_file(str(user["_id"]), folder_id, name)
+        file_data["_id"] = str(file_data["_id"])
+        return create_response(200, "success", "File đã được tạo thành công", file_data)
     except HTTPException as e:
         return create_response(e.status_code, "error", e.detail)
     except Exception as e:
@@ -26,8 +27,9 @@ def create_new_file(user=Depends(get_current_user), folder_id: Optional[str] = N
 @router.post("/create-folder")
 def create_new_folder(user=Depends(get_current_user), name: str = "", parent_id: Optional[str] = None):
     try:
-        create_folder(str(user["_id"]), name, parent_id)
-        return create_response(200, "success", "Folder đã được tạo thành công")
+        folder_data = create_folder(str(user["_id"]), name, parent_id)
+        folder_data["_id"] = str(folder_data["_id"])
+        return create_response(200, "success", "Folder đã được tạo thành công", folder_data)
     except HTTPException as e:
         return create_response(e.status_code, "error", e.detail)
     except Exception as e:

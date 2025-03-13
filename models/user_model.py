@@ -1,5 +1,6 @@
 from pydantic import BaseModel, EmailStr
 from typing import Optional
+from datetime import datetime
 class User(BaseModel):
     username: str
     email: EmailStr
@@ -8,7 +9,7 @@ class User(BaseModel):
     isAdmin: bool = False
     role: str
     profile_picture: Optional[str] = ""
-    created_at: Optional[str] = None
+    created_at: Optional[datetime] = None
     confirmation: bool = False
 
 class LoginRequest(BaseModel):
