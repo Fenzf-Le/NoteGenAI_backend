@@ -16,8 +16,10 @@ router = APIRouter()
 @router.post("/create-file")
 def create_new_file(user=Depends(get_current_user), folder_id: Optional[str] = None, name: str = ""):
     try:
-        create_file(str(user["_id"]), folder_id, name)
-        return create_response(200, "success", "File đã được tạo thành công")
+        file_data = create_file(str(user["_id"]), folder_id, name)
+        file_id = str(file_data.get("_id")) 
+        return create_response(200, "success", "File đã được tạo thành công", {"_id": file_id})
+        # return create_response(200, "success", "File đã được tạo thành công")
     except HTTPException as e:
         return create_response(e.status_code, "error", e.detail)
     except Exception as e:
