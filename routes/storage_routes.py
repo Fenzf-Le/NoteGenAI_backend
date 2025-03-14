@@ -38,8 +38,9 @@ def create_new_folder(user=Depends(get_current_user), name: str = "", parent_id:
 @router.put("/update-file-content")
 def update_file(user=Depends(get_current_user), file_id: str = "", content_type: str = "", new_content: str = ""):
     try:
-        update_file_content(str(user["_id"]), file_id, content_type, new_content)
-        return create_response(200, "success", "Nội dung file đã được cập nhật")
+        new_file_content = update_file_content(str(user["_id"]), file_id, content_type, new_content)
+        new_file_content["_id"] = str(new_file_content["_id"])
+        return create_response(200, "success", "Nội dung file đã được cập nhật", new_file_content)
     except HTTPException as e:
         return create_response(e.status_code, "error", e.detail)
     except Exception as e:
@@ -59,8 +60,9 @@ def move_file_or_folder(user=Depends(get_current_user), item_id: Optional[str] =
 def rename_file_or_folder(user=Depends(get_current_user), item_id: Optional[str] = None, folder_id: Optional[str] = None, new_name: str = ""):
     """API đổi tên file hoặc folder."""
     try:
-        rename_item(str(user["_id"]), item_id, folder_id, new_name)
-        return create_response(200, "success", "Đã đổi tên thành công")
+        new_item = rename_item(str(user["_id"]), item_id, folder_id, new_name)
+        new_item["_id"] = str(new_item["_id"])
+        return create_response(200, "success", "Đã đổi tên thành công",new_item)
     except HTTPException as e:
         return create_response(e.status_code, "error", e.detail)
     except Exception as e:

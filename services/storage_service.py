@@ -6,6 +6,7 @@ from typing import Optional
 from models.item_model import Item
 from models.folder_model import Folder
 from models.trash_bin_model import TrashBin
+import re
 
 # services/storage_service.py
 def create_file(user_id: str, folder_id: Optional[str], name: str):
@@ -34,18 +35,21 @@ def update_file_content(user_id: str, file_id: str, content_type: str, new_conte
     result = db.items.update_one({"_id": ObjectId(file_id), "user_id": user_id}, {"$set": update_query})
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="File không tồn tại")
+    return db.items.find_one({"_id": ObjectId(file_id), "user_id": user_id})
     
 def rename_item(user_id: str, item_id: Optional[str] = None, folder_id: Optional[str] = None, new_name: str = ""):
-    """Đổi tên file hoặc folder."""
+    """Đổi tên file hoặc folder, đảm bảo tên mới không bị trùng."""
     if not new_name:
         raise HTTPException(status_code=400, detail="Tên mới không được để trống")
 
     if item_id:
         collection = db.items
         query = {"_id": ObjectId(item_id), "user_id": user_id, "is_deleted": False}
+        parent_field = "folder_id"
     elif folder_id:
         collection = db.folders
         query = {"_id": ObjectId(folder_id), "user_id": user_id, "is_deleted": False}
+        parent_field = "parent_id"
     else:
         raise HTTPException(status_code=400, detail="Phải cung cấp item_id hoặc folder_id")
 
@@ -53,15 +57,17 @@ def rename_item(user_id: str, item_id: Optional[str] = None, folder_id: Optional
     if not existing_item:
         raise HTTPException(status_code=404, detail="Không tìm thấy mục cần đổi tên")
 
-    # Kiểm tra trùng tên
-    parent_field = "folder_id" if item_id else "parent_id"
-    duplicate_check = collection.find_one({"user_id": user_id, parent_field: existing_item[parent_field], "name": new_name, "is_deleted": False})
-    if duplicate_check:
-        raise HTTPException(status_code=400, detail="Tên mới đã tồn tại trong thư mục này")
+    # Lấy folder cha của item
+    parent_id = existing_item.get(parent_field, None)
 
-    result = collection.update_one(query, {"$set": {"name": new_name, "updated_at": datetime.utcnow()}})
+    # Kiểm tra trùng tên và sửa lại nếu cần
+    unique_name = check_duplicate_name(user_id, parent_id, new_name)
+
+    result = collection.update_one(query, {"$set": {"name": unique_name, "updated_at": datetime.utcnow()}})
     if result.matched_count == 0:
         raise HTTPException(status_code=500, detail="Không thể đổi tên")
+
+    return collection.find_one(query)
 
 
 def move_item(user_id: str, item_id: Optional[str] = None, folder_id: Optional[str] = None, new_parent_id: str = None):
@@ -76,13 +82,26 @@ def move_item(user_id: str, item_id: Optional[str] = None, folder_id: Optional[s
         raise HTTPException(status_code=404, detail="Không tìm thấy mục cần di chuyển")
 
 def check_duplicate_name(user_id: str, folder_id: str, name: str):
-    """Kiểm tra trùng tên trong cùng một folder."""
-    existing_file = db.items.find_one({"user_id": user_id, "folder_id": folder_id, "name": name, "is_deleted": False})
-    existing_folder = db.folders.find_one({"user_id": user_id, "parent_id": folder_id, "name": name, "is_deleted": False})
-    if existing_file or existing_folder:
-        name = f"{name} - Duplicate"
-        check_duplicate_name(user_id, folder_id, name)
-    return name
+    """Kiểm tra trùng tên trong cùng một folder và tạo tên mới với số thứ tự nếu trùng."""
+    base_name = name
+    count = 1
+
+    # Kiểm tra nếu tên đã có số thứ tự (ví dụ: "Tên(3)"), tách phần số ra
+    match = re.match(r"^(.*)\((\d+)\)$", name)
+    if match:
+        base_name = match.group(1).strip()  # Lấy phần tên gốc
+        count = int(match.group(2)) + 1     # Lấy số hiện tại +1
+
+    while True:
+        existing_file = db.items.find_one({"user_id": user_id, "folder_id": folder_id, "name": name, "is_deleted": False})
+        existing_folder = db.folders.find_one({"user_id": user_id, "parent_id": folder_id, "name": name, "is_deleted": False})
+
+        if not existing_file and not existing_folder:
+            return name  # Nếu không trùng, trả về tên này
+        
+        # Nếu trùng, tăng số thứ tự lên
+        name = f"{base_name}({count})"
+        count += 1
 
 def get_main_folder_id(user_id: str):
     """Trả về ID của Main Folder cho user."""
