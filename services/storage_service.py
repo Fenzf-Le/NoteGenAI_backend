@@ -164,6 +164,28 @@ def move_to_trash(user_id: str, item_id: Optional[str] = None, folder_id: Option
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Không tìm thấy mục cần xóa")
 
+def recover_from_trash(user_id: str, item_id: Optional[str] = None, folder_id: Optional[str] = None):
+    """Di chuyển file hoặc folder vào thùng rác."""
+    if item_id:
+        result = db.items.update_one(
+            {"_id": ObjectId(item_id), "user_id": user_id},
+            {"$set": {"is_deleted": False, "deleted_at": datetime.utcnow()}}
+        )
+    elif folder_id:
+        result = db.folders.update_one(
+            {"_id": ObjectId(folder_id), "user_id": user_id},
+            {"$set": {"is_deleted": False, "deleted_at": datetime.utcnow()}}
+        )
+        # Di chuyển tất cả các file trong folder vào thùng rác
+        db.items.update_many(
+            {"folder_id": folder_id, "user_id": user_id},
+            {"$set": {"is_deleted": False, "deleted_at": datetime.utcnow()}}
+        )
+    else:
+        raise HTTPException(status_code=400, detail="Phải cung cấp item_id hoặc folder_id")
+
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Không tìm thấy mục")
 
 def empty_trash(user_id: str):
     """Xóa vĩnh viễn tất cả các mục trong thùng rác của user."""

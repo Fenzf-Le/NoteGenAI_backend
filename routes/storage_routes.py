@@ -5,7 +5,7 @@ from bson import ObjectId
 from typing import Optional
 from services.storage_service import (
     create_file, create_folder, update_file_content, move_item, 
-    retrieve_files_and_folders, retrieve_by_id, move_to_trash, empty_trash, rename_item
+    retrieve_files_and_folders, retrieve_by_id, move_to_trash, empty_trash, rename_item, recover_from_trash
 )
 from utils.security import get_current_user
 from utils.response import create_response
@@ -14,7 +14,7 @@ router = APIRouter()
 
 # File & Folder Management
 @router.post("/create-file")
-def create_new_file(user=Depends(get_current_user), folder_id: Optional[str] = None, name: str = ""):
+def create_new_file(user=Depends(get_current_user), folder_id: Optional[str] = None, name: str = "Untitled File"):
     try:
         file_data = create_file(str(user["_id"]), folder_id, name)
         file_data["_id"] = str(file_data["_id"])
@@ -63,6 +63,17 @@ def rename_file_or_folder(user=Depends(get_current_user), item_id: Optional[str]
         new_item = rename_item(str(user["_id"]), item_id, folder_id, new_name)
         new_item["_id"] = str(new_item["_id"])
         return create_response(200, "success", "Đã đổi tên thành công",new_item)
+    except HTTPException as e:
+        return create_response(e.status_code, "error", e.detail)
+    except Exception as e:
+        return create_response(500, "error", str(e))
+
+@router.put("/recover-from-trash")
+def delete_item(user=Depends(get_current_user), item_id: Optional[str] = None, folder_id: Optional[str] = None):
+    """Di chuyển file hoặc folder vào thùng rác."""
+    try:
+        recover_from_trash(str(user["_id"]), item_id, folder_id)
+        return create_response(200, "success", "Đã recover")
     except HTTPException as e:
         return create_response(e.status_code, "error", e.detail)
     except Exception as e:
