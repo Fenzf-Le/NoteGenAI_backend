@@ -2,13 +2,13 @@ from fastapi import APIRouter, Depends
 from services.ai_service import generate_response
 from utils.security import get_current_user
 from utils.response import create_response
-from services.storage_service import create_file, update_file_content
+from services.storage_service import create_file, update_file_content, retrieve_by_id
 from typing import Optional
 
 router = APIRouter()
 
 @router.post("/gemini")
-def ai_gemini(text: str, user: dict = Depends(get_current_user), file_id: Optional[str] = None):
+def ai_gemini(text: Optional[str] = None, user: dict = Depends(get_current_user), file_id: Optional[str] = None):
     """Xử lý văn bản với Gemini bot và cập nhật vào file tương ứng."""
     if not user.get("confirmation", False):
         return create_response(
@@ -21,7 +21,20 @@ def ai_gemini(text: str, user: dict = Depends(get_current_user), file_id: Option
 
     if file_id:
         # Nếu file_id đã tồn tại, chỉ cập nhật nội dung
-        update_file_content(user_id=user_id, file_id=file_id, content_type="original", new_content=text)
+        file = retrieve_by_id(user_id=user_id, item_id=file_id)
+        if not file:
+            return create_response(
+                status_code=404,
+                status_text="error",
+                message="File không tồn tại"
+            )
+        text = file["content"]["original"]
+        if not text:
+            return create_response(
+                status_code=400,
+                status_text="error",
+                message="Thiếu thông tin văn bản cần xử lý"
+            )
     else:
         # Nếu file_id không có hoặc chưa tồn tại, tạo file mới
         file_data = create_file(user_id=user_id, folder_id=None, name="AI Processed File")
