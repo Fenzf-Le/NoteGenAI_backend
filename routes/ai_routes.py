@@ -21,7 +21,7 @@ def ai_gemini(text: Optional[str] = None, user: dict = Depends(get_current_user)
 
     if file_id:
         # Nếu file_id đã tồn tại, chỉ cập nhật nội dung
-        file = retrieve_by_id(user_id=user_id, item_id=file_id)
+        file = retrieve_by_id(user_id=user_id, obj_id=file_id, is_file=True)
         if not file:
             return create_response(
                 status_code=404,
