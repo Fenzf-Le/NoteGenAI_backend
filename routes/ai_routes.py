@@ -48,6 +48,7 @@ def ai_gemini(text: Optional[str] = None, user: dict = Depends(get_current_user)
     note_result = generate_response(note_prompt, text)
 
     # Cập nhật nội dung vào file (dù là file mới hay cũ)
+    update_file_content(user_id=user_id, file_id=file_id, content_type="original", new_content=text)
     update_file_content(user_id=user_id, file_id=file_id, content_type="summarize", new_content=summarize_result)
     update_file_content(user_id=user_id, file_id=file_id, content_type="note", new_content=note_result)
 
