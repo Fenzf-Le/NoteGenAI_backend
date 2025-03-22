@@ -56,7 +56,7 @@ def send_confirmation_email(email: str):
     <html>
     <body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px; text-align: center;">
         <div style="max-width: 600px; margin: auto; background: #ffffff; padding: 20px; border-radius: 10px; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);">
-            <img src="https://i.imgur.com/Ou5B08c.png" alt="Logo" style="width: 100px; margin-bottom: 20px;">
+            <img src="https://i.imgur.com/J0gxt9a.jpeg" alt="Logo" style="width: 100px; margin-bottom: 20px;">
             <h2 style="color: #333;">Xác nhận đăng ký tài khoản</h2>
             <p style="font-size: 16px; color: #555;">
                 Chào bạn,<br>
@@ -79,7 +79,7 @@ def send_confirmation_email(email: str):
     """
 
     message = MIMEMultipart()
-    message["Subject"] = "🔹 Xác nhận đăng ký tài khoản NoteGenAI"
+    message["Subject"] = "Xác nhận đăng ký tài khoản NoteGenAI"
     message["From"] = sender_email
     message["To"] = receiver_email
     message.attach(MIMEText(email_html, "html"))  # Gửi email dưới dạng HTML
