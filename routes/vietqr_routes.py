@@ -23,10 +23,13 @@ def create_vietqr_payment(payment: PaymentRequest, user=Depends(get_current_user
 @router.get("/vietqr/history")
 def get_payment_history(user=Depends(get_current_user), user_id: Optional[str] = None):
     """Lấy lịch sử thanh toán của một người dùng hoặc toàn bộ người dùng nếu user_id='all'."""
-    query = {} if user_id == "all" else {"user_id": str(user_id or user["_id"])}
-    payments = list(db.payments.find(query, {"_id": 0}))
-    
+    query = {} if user_id == "all" else {"user_id": str(user_id or user["_id"])}    
+    payments = list(db.payments.find(query))   
+    # Chuyển ObjectId thành chuỗi
+    for payment in payments:
+        payment["_id"] = str(payment["_id"])    
     return create_response(200, "success", "Lịch sử thanh toán", payments)
+
 
 @router.post("/vietqr/confirm-payment")
 def confirm_payment(confirmation_code: str, user=Depends(get_current_user)):
